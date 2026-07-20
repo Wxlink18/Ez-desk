@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/managed/">
+    <Project Path="src/managed/EzDesk.Agent.Core/EzDesk.Agent.Core.csproj" />
+    <Project Path="src/managed/EzDesk.Agent.Service/EzDesk.Agent.Service.csproj" />
+    <Project Path="src/managed/EzDesk.Agent.Session/EzDesk.Agent.Session.csproj" />
+    <Project Path="src/managed/EzDesk.Client.Core/EzDesk.Client.Core.csproj" />
+    <Project Path="src/managed/EzDesk.Controller/EzDesk.Controller.csproj" />
+  </Folder>
+  <Folder Name="/src/server/">
+    <Project Path="src/server/EzDesk.ControlPlane/EzDesk.ControlPlane.csproj" />
+  </Folder>
+  <Folder Name="/tests/managed/">
+    <Project Path="tests/managed/EzDesk.Agent.Core.Tests/EzDesk.Agent.Core.Tests.csproj" />
+    <Project Path="tests/managed/EzDesk.ControlPlane.IntegrationTests/EzDesk.ControlPlane.IntegrationTests.csproj" />
+    <Project Path="tests/managed/EzDesk.Managed.SmokeTests/EzDesk.Managed.SmokeTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,35 @@
+add_executable(ezdesk_capture_benchmark ezdesk_capture_benchmark.cpp)
+target_link_libraries(ezdesk_capture_benchmark PRIVATE ezdesk_capture psapi)
+ezdesk_configure_cpp_target(ezdesk_capture_benchmark)
+
+add_executable(ezdesk_media_probe ezdesk_media_probe.cpp)
+target_link_libraries(ezdesk_media_probe PRIVATE ezdesk_capture ezdesk_media ole32 user32)
+ezdesk_configure_cpp_target(ezdesk_media_probe)
+
+add_executable(ezdesk_media_benchmark ezdesk_media_benchmark.cpp)
+target_link_libraries(ezdesk_media_benchmark PRIVATE ezdesk_capture ezdesk_media gdi32 ole32 psapi user32)
+ezdesk_configure_cpp_target(ezdesk_media_benchmark)
+
+add_executable(ezdesk_transport_probe ezdesk_transport_probe.cpp)
+target_link_libraries(ezdesk_transport_probe PRIVATE ezdesk_transport)
+ezdesk_configure_cpp_target(ezdesk_transport_probe)
+
+add_executable(ezdesk_network_probe ezdesk_network_probe.cpp)
+target_link_libraries(ezdesk_network_probe PRIVATE ezdesk_transport)
+ezdesk_configure_cpp_target(ezdesk_network_probe)
+
+if(EZDESK_ENABLE_WEBRTC)
+    add_executable(ezdesk_webrtc_probe ezdesk_webrtc_probe.cpp)
+    target_link_libraries(ezdesk_webrtc_probe PRIVATE ezdesk_transport)
+    if(EZDESK_ENABLE_AUDIO)
+        target_link_libraries(ezdesk_webrtc_probe PRIVATE ezdesk_audio)
+        target_compile_definitions(ezdesk_webrtc_probe PRIVATE EZDESK_HAS_AUDIO=1)
+    endif()
+    ezdesk_configure_cpp_target(ezdesk_webrtc_probe)
+endif()
+
+if(EZDESK_ENABLE_AUDIO)
+    add_executable(ezdesk_audio_probe ezdesk_audio_probe.cpp)
+    target_link_libraries(ezdesk_audio_probe PRIVATE ezdesk_audio)
+    ezdesk_configure_cpp_target(ezdesk_audio_probe)
+endif()

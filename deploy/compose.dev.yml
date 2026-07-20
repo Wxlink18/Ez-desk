@@ -1,0 +1,99 @@
+name: ezdesk-dev
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${EZDESK_POSTGRES_DATABASE:-ezdesk}
+      POSTGRES_USER: ${EZDESK_POSTGRES_USERNAME:-ezdesk_dev}
+      POSTGRES_PASSWORD: ${EZDESK_POSTGRES_PASSWORD:-ezdesk_dev_only}
+    ports:
+      - "${EZDESK_POSTGRES_PORT:-54329}:5432"
+    volumes:
+      - ezdesk-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  control-plane:
+    build:
+      context: ..
+      dockerfile: deploy/control-plane.Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Storage__Provider: PostgreSql
+      Storage__ConnectionString: Host=postgres;Port=5432;Database=${EZDESK_POSTGRES_DATABASE:-ezdesk};Username=${EZDESK_POSTGRES_USERNAME:-ezdesk_dev};Password=${EZDESK_POSTGRES_PASSWORD:-ezdesk_dev_only}
+      Security__TokenSigningKey: ${EZDESK_SECURITY__TOKENSIGNINGKEY}
+      Security__RegistrationPepper: ${EZDESK_SECURITY__REGISTRATIONPEPPER}
+      Security__TurnSharedSecret: ${EZDESK_SECURITY__TURNSHAREDSECRET}
+      Security__BootstrapAdminKey: ${EZDESK_SECURITY__BOOTSTRAPADMINKEY}
+      Security__AdminApiKeyPepper: ${EZDESK_SECURITY__ADMINAPIKEYPEPPER}
+      Security__AuditSigningKey: ${EZDESK_SECURITY__AUDITSIGNINGKEY}
+      Security__TurnUrls__0: turn:${EZDESK_TURN_HOST:-127.0.0.1}:3478?transport=udp
+      Security__TurnUrls__1: turn:${EZDESK_TURN_HOST:-127.0.0.1}:3478?transport=tcp
+    ports:
+      - "${EZDESK_CONTROL_PLANE_PORT:-5088}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  coturn:
+    image: coturn/coturn:4.14.0-r0
+    restart: unless-stopped
+    command:
+      - --no-cli
+      - --fingerprint
+      - --use-auth-secret
+      - --static-auth-secret=${EZDESK_SECURITY__TURNSHAREDSECRET}
+      - --realm=${EZDESK_TURN_REALM:-ezdesk.local}
+      - --external-ip=${EZDESK_TURN_EXTERNAL_IP:-172.30.0.3}/172.30.0.3
+      - --listening-port=3478
+      - --min-port=49160
+      - --max-port=49200
+      - --no-tls
+      - --no-dtls
+    ports:
+      - "3478:3478/tcp"
+      - "3478:3478/udp"
+      - "49160-49200:49160-49200/udp"
+    networks:
+      default:
+        ipv4_address: 172.30.0.3
+
+  # 仅供 Windows 主机上的原生验收探针使用。它把 relay candidate 映射为宿主机回环地址，
+  # 不应作为跨主机部署模板；真实部署必须填写客户端可达的公网或内网地址。
+  coturn-host-probe:
+    image: coturn/coturn:4.14.0-r0
+    profiles: ["acceptance"]
+    command:
+      - --no-cli
+      - --fingerprint
+      - --use-auth-secret
+      - --static-auth-secret=${EZDESK_SECURITY__TURNSHAREDSECRET}
+      - --realm=${EZDESK_TURN_REALM:-ezdesk.local}
+      - --external-ip=127.0.0.1/172.30.0.4
+      - --listening-port=3479
+      - --min-port=49210
+      - --max-port=49230
+      - --no-tls
+      - --no-dtls
+    ports:
+      - "3479:3479/tcp"
+      - "3479:3479/udp"
+      - "49210-49230:49210-49230/udp"
+    networks:
+      default:
+        ipv4_address: 172.30.0.4
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  ezdesk-postgres-data:

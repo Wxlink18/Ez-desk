@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.302
+
+      - name: Bootstrap pinned native dependencies
+        shell: powershell
+        run: .\scripts\bootstrap.ps1
+
+      - name: Build
+        shell: powershell
+        run: .\scripts\build.ps1 -Configuration Release
+
+      - name: Test
+        shell: powershell
+        run: .\scripts\test.ps1 -Configuration Release -SkipBuild
+
+      - name: Verify EF migration snapshot
+        shell: powershell
+        run: >-
+          .\.tools\dotnet\dotnet.exe tool run dotnet-ef migrations has-pending-model-changes
+          --project src\server\EzDesk.ControlPlane\EzDesk.ControlPlane.csproj
+          --startup-project src\server\EzDesk.ControlPlane\EzDesk.ControlPlane.csproj
+          --configuration Release --no-build
+
+      - name: Publish and verify release candidate
+        shell: powershell
+        run: |
+          .\scripts\publish-release.ps1 -Configuration Release -Force
+          .\scripts\verify-release.ps1 -ReleaseDirectory .\artifacts\release\ezdesk-1.0.0-win-x64
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ezdesk-test-logs
+          path: artifacts/logs
+          if-no-files-found: ignore
+
+      - name: Upload release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: ezdesk-win-x64
+          path: artifacts/release
+          if-no-files-found: error

@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <EzDeskNativeRuntimeDirectory Condition="'$(EzDeskNativeRuntimeDirectory)' == ''">$(MSBuildThisFileDirectory)artifacts\native\$(Configuration)</EzDeskNativeRuntimeDirectory>
+  </PropertyGroup>
+
+  <Target Name="CopyEzDeskNativeRuntime"
+          AfterTargets="Build"
+          Condition="'$(NeedsEzDeskNativeRuntime)' == 'true'">
+    <Error Condition="!Exists('$(EzDeskNativeRuntimeDirectory)\ezdesk_native.dll')"
+           Text="缺少 ezdesk_native.dll。请先执行 scripts\build.ps1 构建原生项目。" />
+    <Copy SourceFiles="$(EzDeskNativeRuntimeDirectory)\ezdesk_native.dll"
+          DestinationFolder="$(OutDir)"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(EzDeskNativeRuntimeDirectory)\ezdesk_native.pdb"
+          DestinationFolder="$(OutDir)"
+          SkipUnchangedFiles="true"
+          Condition="Exists('$(EzDeskNativeRuntimeDirectory)\ezdesk_native.pdb')" />
+  </Target>
+</Project>
+

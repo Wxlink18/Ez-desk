@@ -1,0 +1,12 @@
+<Application x:Class="EzDesk.Controller.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+  <Application.Resources>
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#10151D" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#17202B" />
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#5CC8FF" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#A7B2C2" />
+  </Application.Resources>
+</Application>
+

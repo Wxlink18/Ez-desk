@@ -1,0 +1,38 @@
+# 本地工具链与构建产物
+.tools/
+build/
+artifacts/
+out/
+
+# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+.idea/
+CMakeUserPresets.json
+
+# 测试与覆盖率
+TestResults/
+coverage/
+*.trx
+
+# 本地配置、密钥与证书（严禁提交）
+appsettings.Local.json
+.env
+.env.*
+!.env.example
+secrets/
+certs/
+*.pfx
+*.key
+*.pem
+
+# 系统文件
+.DS_Store
+Thumbs.db
+Desktop.ini
