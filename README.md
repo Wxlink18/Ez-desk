@@ -6,6 +6,8 @@ EzDesk 是一个以轻量化互联远程协助为目标的 Windows-first 远程�
 
 > 当前版本：1.0.0。M0–M9 开发均已实现；Release 构建、P2P/TURN、Agent 隔离、RBAC/审计、真实 PostgreSQL migration、硬件媒体 Benchmark、SHA-256 发布清单和 SPDX SBOM 均有自动验收入口。
 <img width="1168" height="751" alt="image" src="https://github.com/user-attachments/assets/bb37c455-4990-4c7e-b4c7-9b20e8b76891" />
+<img width="1064" height="781" alt="image" src="https://github.com/user-attachments/assets/67a8743e-a594-4dae-a3ec-50239b34bf74" />
+
 ## 设计目标
 
 - 原生 Agent 保持小体积、低空闲占用，并明确区分 Windows Service 与用户会话进程。
