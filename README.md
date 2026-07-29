@@ -2,10 +2,10 @@
 
 > 完整的架构、实现、测试与源码导航见 [EzDesk 总技术文档](docs/TECHNICAL_GUIDE.md)。
 
-EzDesk 是一个以学习和工程实践为目标的 Windows-first 远程桌面项目。核心媒体与系统能力使用 C++23，桌面控制端和控制平面使用 C# / .NET 10。
+EzDesk 是一个以轻量化互联远程协助为目标的 Windows-first 远程桌面项目。核心媒体与系统能力使用 C++23，桌面控制端和控制平面使用 C# / .NET 10。
 
-> 当前版本：1.0.0。M0–M9 工程均已实现；Release 构建、P2P/TURN、Agent 隔离、RBAC/审计、真实 PostgreSQL migration、硬件媒体 Benchmark、SHA-256 发布清单和 SPDX SBOM 均有自动验收入口。
-
+> 当前版本：1.0.0。M0–M9 开发均已实现；Release 构建、P2P/TURN、Agent 隔离、RBAC/审计、真实 PostgreSQL migration、硬件媒体 Benchmark、SHA-256 发布清单和 SPDX SBOM 均有自动验收入口。
+<img width="1168" height="751" alt="image" src="https://github.com/user-attachments/assets/bb37c455-4990-4c7e-b4c7-9b20e8b76891" />
 ## 设计目标
 
 - 原生 Agent 保持小体积、低空闲占用，并明确区分 Windows Service 与用户会话进程。
